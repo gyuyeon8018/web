@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중국어 캠프 자동 클릭 도우미</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    --bg: #f4f4f6;
+    --fg: #111;
+    --card: #fff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #f8fafc;
+      --card: #1e293b;
+      --accent-light: rgba(37, 99, 235, 0.25);
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 16px 80px;
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+  }
+  p.lead {
+    margin-top: 0;
+    color: #475569;
+  }
+  section {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.15);
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  input, textarea {
+    border-radius: 12px;
+    border: 1px solid #cbd5f5;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: rgba(255,255,255,0.85);
+    color: inherit;
+  }
+  textarea {
+    min-height: 180px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0 4px;
+  }
+  button, a.bookmarklet-link {
+    border-radius: 999px;
+    padding: 12px 20px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    flex: 1;
+    min-width: 220px;
+  }
+  a.bookmarklet-link {
+    background: transparent;
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+  }
+  ol, ul {
+    margin-left: 24px;
+  }
+  code {
+    background: var(--accent-light);
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">수강신청 · 북마클릿 자동화</span>
+    <h1>중국어 캠프 자동 클릭 도우미</h1>
+    <p class="lead">
+      원하는 시간에 <strong>수강신청 확인 → 외국어 강좌 → 중국어 캠프</strong>를 순서대로 클릭하는 북마클릿을 만들어 줍니다.
+      이 페이지에서 설정을 마친 뒤, 생성된 북마클릿을 북마크 바에 저장하고 대상 사이트에서 실행하세요.
+    </p>
+  </header>
+
+  <section>
+    <h2>1. 실행 조건 설정</h2>
+    <label>
+      목표 실행 시간 (시:분 또는 시:분:초)
+      <input type="time" id="targetTime" step="1" value="09:00">
+    </label>
+    <label>
+      사전 대기(초) · 입력한 시간보다 이 만큼 먼저 준비 상태 진입
+      <input type="number" id="prepSeconds" min="0" value="3">
+    </label>
+    <label>
+      단계 간 클릭 간격(ms)
+      <input type="number" id="gapMs" min="50" value="400">
+    </label>
+  </section>
+
+  <section>
+    <h2>2. 북마클릿 만들기</h2>
+    <p>설정을 바꿀 때마다 아래 스크립트가 자동으로 갱신됩니다. 먼저 <strong>복사</strong> 버튼으로 클립보드에 저장한 뒤, 브라우저 즐겨찾기에 새 북마크를 만들면서 URL 자리에 붙여 넣으세요.</p>
+    <div class="actions">
+      <button id="copyBookmarklet" type="button">북마클릿 복사</button>
+      <a id="bookmarkletLink" class="bookmarklet-link" href="#">바로 실행용 링크</a>
+    </div>
+    <label>
+      스크립트 미리보기
+      <textarea id="scriptPreview" readonly></textarea>
+    </label>
+  </section>
+
+  <section>
+    <h2>3. 사용 방법</h2>
+    <ol>
+      <li>이 페이지에서 실행 시간과 간격을 조정한 뒤 북마클릿을 복사합니다.</li>
+      <li>브라우저 북마크 바에 <strong>새 북마크</strong>를 만들고 URL 란에 붙여 넣습니다.</li>
+      <li>수강신청 페이지(<code>https://w2.afteredu.kr/register/info.asp</code>)에 로그인한 상태로 접속합니다.</li>
+      <li>목표 시간 전에 페이지를 새로고침한 뒤 저장한 북마클릿을 클릭하면 자동으로 3단계 클릭이 예약됩니다.</li>
+      <li>예약이 완료되었다는 알림이 뜰 때까지 창을 닫지 말고 연결 상태를 유지하세요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>주의 사항</h2>
+    <ul>
+      <li>브라우저 보안 정책 때문에 <strong>북마클릿을 실행한 동일한 탭</strong>에서만 자동 클릭이 동작합니다.</li>
+      <li>페이지 구조나 버튼 이름이 달라지면 요소 탐색이 실패할 수 있습니다. 이 경우 스크립트를 다시 실행하거나 매뉴얼로 조정하세요.</li>
+      <li>새로고침을 하면 북마클릿을 다시 실행해야 합니다.</li>
+      <li>강제 새로고침이 필요한 경우, 예약 시간보다 여유 있게 페이지를 준비해 주세요.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const steps = ['수강신청 확인', '외국어 강좌', '중국어 캠프'];
+  const targetTimeInput = document.getElementById('targetTime');
+  const prepInput = document.getElementById('prepSeconds');
+  const gapInput = document.getElementById('gapMs');
+  const preview = document.getElementById('scriptPreview');
+  const bookmarkletLink = document.getElementById('bookmarkletLink');
+  const copyButton = document.getElementById('copyBookmarklet');
+
+  function normalizeTime(value) {
+    if (!value) return '09:00:00';
+    if (value.length === 5) return value + ':00';
+    return value;
+  }
+
+  function buildBookmarklet() {
+    const targetTime = normalizeTime(targetTimeInput.value);
+    const prepSeconds = Number(prepInput.value) || 0;
+    const gapMs = Number(gapInput.value) || 400;
+
+    const rawScript = `(function(){` +
+      `if(window.__afterEduAutoRunning){alert('이미 자동 클릭이 예약되어 있습니다.');return;}` +
+      `window.__afterEduAutoRunning=true;` +
+      `var config={steps:${JSON.stringify(steps)},targetTime:'${targetTime}',prepSeconds:${prepSeconds},clickGap:${gapMs},waitTimeout:15000};` +
+      `var log=function(msg){console.log('%c[중국어 캠프]','color:#2563eb;font-weight:bold',msg);};` +
+      `var getTarget=function(){var parts=config.targetTime.split(':').map(function(v){return parseInt(v,10);}).filter(function(v){return !isNaN(v);});if(parts.length<2){return null;}var now=new Date();var tgt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),parts[0],parts[1],parts[2]||0,0);if(tgt.getTime()<now.getTime()){tgt.setDate(tgt.getDate()+1);}return tgt;};` +
+      `var target=getTarget();if(!target){alert('시간 형식은 HH:MM 또는 HH:MM:SS 입니다.');window.__afterEduAutoRunning=false;return;}` +
+      `var prep=Math.max(0,config.prepSeconds)*1000;log('예약된 실행 시각: '+target.toLocaleTimeString());` +
+      `var waitLoop=setInterval(function(){var now=Date.now();if(now>=target.getTime()-prep){clearInterval(waitLoop);var delay=Math.max(0,target.getTime()-now);setTimeout(startSequence,delay);log('실행 대기 중... '+(delay/1000).toFixed(2)+'초 뒤에 시작합니다.');}},200);` +
+      `if(Date.now()>=target.getTime()-prep){clearInterval(waitLoop);setTimeout(startSequence,Math.max(0,target.getTime()-Date.now()));}` +
+      `function startSequence(){log('자동 클릭을 시작합니다.');runSequence().then(function(){alert('중국어 캠프 자동 클릭이 완료되었습니다.');window.__afterEduAutoRunning=false;}).catch(function(err){console.error(err);alert('자동화 실패: '+err.message);window.__afterEduAutoRunning=false;});}` +
+      `function delay(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}` +
+      `function waitForLabel(label,timeout){var end=Date.now()+timeout;return new Promise(function(resolve){(function search(){var el=findCandidate(label);if(el){return resolve(el);}if(Date.now()>end){return resolve(null);}setTimeout(search,120);})();});}` +
+      `function findCandidate(label){var normalized=label.replace(/\\s+/g,' ').trim();var candidates=document.querySelectorAll('button,a,[role="button"],li,div,span');for(var i=0;i<candidates.length;i++){var el=candidates[i];var style=getComputedStyle(el);if(style.visibility==='hidden'||style.display==='none'||el.disabled){continue;}var text=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();if(!text){continue;}if(text.indexOf(normalized)!==-1){return el;}}return null;}` +
+      `async function runSequence(){for(var i=0;i<config.steps.length;i++){var label=config.steps[i];log('요소 탐색 중: '+label);var element=await waitForLabel(label,config.waitTimeout);if(!element){throw new Error('요소를 찾지 못함: '+label);}element.scrollIntoView({behavior:'smooth',block:'center'});await delay(80);element.click();log('클릭 완료: '+label);await delay(config.clickGap);}}` +
+      `})();`;
+
+    const bookmarklet = 'javascript:' + encodeURIComponent(rawScript);
+    preview.value = rawScript;
+    bookmarkletLink.href = bookmarklet;
+    return bookmarklet;
+  }
+
+  async function copyToClipboard() {
+    const bookmarklet = buildBookmarklet();
+    try {
+      await navigator.clipboard.writeText(bookmarklet);
+      copyButton.textContent = '복사 완료!';
+      setTimeout(() => copyButton.textContent = '북마클릿 복사', 2000);
+    } catch (err) {
+      alert('클립보드 복사에 실패했습니다. 수동으로 텍스트를 복사하세요.');
+      console.error(err);
+    }
+  }
+
+  targetTimeInput.addEventListener('input', buildBookmarklet);
+  prepInput.addEventListener('input', buildBookmarklet);
+  gapInput.addEventListener('input', buildBookmarklet);
+  copyButton.addEventListener('click', copyToClipboard);
+
+  buildBookmarklet();
+</script>
+</body>
+</html>
