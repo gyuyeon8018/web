@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log*
+.DS_Store
+.env
+apps/**/node_modules
+apps/**/.env
+apps/**/dist
+apps/web/.next
